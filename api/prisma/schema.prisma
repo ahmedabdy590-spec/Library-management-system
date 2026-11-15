@@ -1,129 +1,56 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
- 
+
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
- 
+
 enum Role {
   PATRON
   LIBRARIAN
 }
- 
+
 model User {
-  id       Int    @id @default(autoincrement())
-  email    String @unique
-  password String
-  role     Role   @default(PATRON)
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  name         String
+  passwordHash String?
+  role         Role      @default(PATRON)
+  createdAt    DateTime  @default(now())
+  reviews      Review[]
 }
- 
+
 model Genre {
   id    Int    @id @default(autoincrement())
   name  String @unique
   slug  String @unique
   books Book[]
 }
- 
+
 model Book {
   id              Int      @id @default(autoincrement())
   title           String
   author          String
   isbn            String   @unique
-  description     String
-  coverImage      String?
   totalCopies     Int      @default(1)
   availableCopies Int      @default(1)
   genreId         Int
-  genre           Genre    @relation(fields: [genreId], references: [id])
+  genre           Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict)
   createdAt       DateTime @default(now())
+  reviews         Review[]
 }
 
+model Review {
+  id        Int      @id @default(autoincrement())
+  bookId    Int
+  userId    Int
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-
-2. Run the migration
-
-npx prisma migrate dev --name init
-
-
-
-3. Build the PrismaService
-
-
-// api/src/prisma/prisma.service.ts
-import { Injectable, OnModuleInit } from "@nestjs/common";
-import { PrismaClient } from "@prisma/client";
- 
-@Injectable()
-export class PrismaService extends PrismaClient implements OnModuleInit {
-  async onModuleInit() {
-    await this.$connect();
-  }
+  @@unique([bookId, userId])
 }
-
-
-4. Write the seed script
-
-
-// api/prisma/seed.ts
-import { PrismaClient } from "@prisma/client";
-const prisma = new PrismaClient();
- 
-async function main() {
-  const genreNames = ["Fantasy", "Science Fiction", "Mystery", "Biography"];
-  const genres = await Promise.all(
-    genreNames.map((name) =>
-      prisma.genre.create({
-        data: { name, slug: name.toLowerCase().replace(/\s+/g, "-") },
-      }),
-    ),
-  );
- 
-  const sampleBooks = [
-    { title: "The Hobbit", author: "J.R.R. Tolkien", genre: "Fantasy" },
-    { title: "Dune", author: "Frank Herbert", genre: "Science Fiction" },
-    { title: "The Big Sleep", author: "Raymond Chandler", genre: "Mystery" },
-    { title: "Educated", author: "Tara Westover", genre: "Biography" },
-    // ...continue until you have 15+ books across the 4 genres
-  ];
- 
-  for (const book of sampleBooks) {
-    const genre = genres.find((g) => g.name === book.genre);
-    await prisma.book.create({
-      data: {
-        title: book.title,
-        author: book.author,
-        isbn: `978${Math.floor(1000000000 + Math.random() * 9000000000)}`,
-        description: `${book.title} by ${book.author}.`,
-        totalCopies: 3,
-        availableCopies: 3,
-        genreId: genre.id,
-      },
-    });
-  }
-}
- 
-main()
-  .catch(console.error)
-  .finally(() => prisma.$disconnect());
-
-
-5. Run and verify the seed
-
-
-npx ts-node prisma/seed.ts
-npx prisma studio   # confirm your books and genres appear
-
-
-
-6. Document your schema decisions
-
-
-## Schema Decisions
- 
-Book references Genre via a genreId foreign key rather than embedding the
-genre name directly, because many books share one genre and genres are
-managed independently (renaming a genre should not require updating every
-book). User stores a `role` field using a Role enum so Postgres and
-TypeScript both reject any value other than PATRON or LIBRARIAN.

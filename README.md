@@ -40,3 +40,125 @@ One difference from a document database is that the relational model stores a ge
 `api/src/prisma/prisma.service.ts` extends the generated `PrismaClient` and implements Nest's `OnModuleInit`. Nest calls `onModuleInit()` when it initializes the provider, and `$connect()` opens the database connection. The service is registered once in `PrismaModule` and made available to the rest of the app through dependency injection.
 
 Prisma 7 uses the PostgreSQL driver adapter (`@prisma/adapter-pg`) at runtime. `prisma.config.ts` tells the Prisma CLI where the schema and migrations live and reads `DATABASE_URL` for CLI commands.
+
+## Week 2: Controllers, DTOs, Services, Auth, and Guards
+
+This week is split into two sittings. Work through Sitting 1 first, then do the database/auth setup before Sitting 2. The feature code is in `api/src/`; the Postman collection is `api/docs/postman_collection.json`.
+
+### Before the two sittings: install and configure
+
+Open a terminal in `api/` and run:
+
+```sh
+npm install
+npx prisma generate
+```
+
+The required packages are in `api/package.json`. If adding them manually to a fresh copy, the assignment's install commands are:
+
+```sh
+npm install @nestjs/passport passport passport-jwt @nestjs/jwt bcrypt
+npm install class-validator class-transformer
+npm install -D @types/passport @types/passport-jwt @types/bcrypt
+```
+
+If `api/.env` already exists, keep it and add the missing lines below; do not overwrite your existing `DATABASE_URL`. If it does not exist yet, copy `api/.env.example` to `api/.env`. Add a private JWT secret and librarian credentials to `.env`. Generate a strong secret in the terminal with:
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Paste that output as the value of `JWT_SECRET` in `.env`. Set `LIBRARIAN_EMAIL`, `LIBRARIAN_NAME`, and a unique `LIBRARIAN_PASSWORD` of at least 12 characters. The password is for the seeded librarian account; it is not stored in the repository. Never commit `.env` or share its contents.
+
+The schema adds a nullable `passwordHash` column to the existing `User` table so any earlier user rows remain migratable. Apply that change to your configured PostgreSQL database:
+
+```sh
+npx prisma migrate dev --name add-password-hash
+npx prisma generate
+npx prisma db seed
+```
+
+The seed still inserts or updates the four genres and twenty books, and now also inserts or updates one `LIBRARIAN` account. It hashes the librarian password with bcrypt. Rerunning the seed sets that account's password to the value currently in `.env`.
+
+### Sitting 1: Catalog Controllers → DTOs → Services
+
+Follow one HTTP request through these three layers:
+
+1. **Controller** (`api/src/books/books.controller.ts`, `api/src/genres/genres.controller.ts`) maps URL + HTTP verb to a method, pulls out `@Param`, `@Query`, and `@Body`, then calls a service. It does not contain database queries.
+2. **DTO** (`api/src/books/dto/`, `api/src/genres/dto/`) is a class that describes accepted request data. `class-validator` decorators such as `@IsISBN`, `@IsInt`, `@Min`, and `@IsString` become runtime checks.
+3. **Service** (`api/src/books/books.service.ts`, `api/src/genres/genres.service.ts`) owns business rules and Prisma calls. It searches, filters, paginates, translates common database errors, and reports missing records with Nest exceptions.
+
+`api/src/main.ts` installs `new ValidationPipe({ whitelist: true, transform: true })` globally. `transform: true` converts query-string numbers into numbers before validation; `whitelist: true` removes fields that the DTO does not declare. Invalid input returns HTTP 400 before the controller runs. ([Nest validation guide](https://docs.nestjs.com/techniques/validation))
+
+Catalog routes:
+
+| Method | Route | Purpose | Access |
+| --- | --- | --- | --- |
+| GET | `/books` | List books; supports `genreId`, `search`, `page`, `limit` | Public |
+| GET | `/books/:id` | Get one book with its genre | Public |
+| POST | `/books` | Create book | Librarian JWT |
+| PATCH | `/books/:id` | Update book | Librarian JWT |
+| DELETE | `/books/:id` | Delete book | Librarian JWT |
+| GET | `/genres` | List genres and book counts | Public |
+| GET | `/genres/:id` | Get one genre | Public |
+| POST | `/genres` | Create genre | Librarian JWT |
+| PATCH | `/genres/:id` | Update genre | Librarian JWT |
+| DELETE | `/genres/:id` | Delete an unused genre | Librarian JWT |
+
+Search/filter example:
+
+```text
+GET http://localhost:3000/books?genreId=1&search=ring&page=1&limit=10
+```
+
+`search` matches title or author without case sensitivity. The response includes a `data` array and a `pagination` object. `limit` can be from 1 to 100. A genre in use cannot be deleted; first update those books to use another genre.
+
+### Sitting 2: Auth → JWT Strategy → Guards
+
+The implementation is in `api/src/auth/`:
+
+1. `POST /auth/register` validates the email, name, and password, hashes the password with bcrypt, saves a new `PATRON`, and returns a signed JWT. The route deliberately has no role input, so a public registration cannot create a librarian.
+2. `POST /auth/login` looks up the email and compares the submitted password against the bcrypt hash. It returns the same unauthorized response for an unknown email and a wrong password.
+3. `JwtStrategy` verifies the bearer token signature using `JWT_SECRET`, checks its expiration, then loads the current user and current role from PostgreSQL. Passport puts that safe user object on `request.user`.
+4. `JwtAuthGuard` requires a valid token. `@Roles('LIBRARIAN')` adds route metadata, and `RolesGuard` checks that metadata against `request.user.role`. Protected write routes list `JwtAuthGuard` first, so the role guard receives an authenticated user. ([Nest Passport guide](https://docs.nestjs.com/recipes/passport))
+5. `GET /users/profile` is the optional profile stretch task. It reads the authenticated user using `@Req()`.
+
+Authentication routes:
+
+| Method | Route | Purpose | Access |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | Register a patron | Public |
+| POST | `/auth/login` | Login and receive `access_token` | Public |
+| GET | `/users/profile` | Return the current safe user profile | Any valid JWT |
+
+Send the returned token on protected requests using this header:
+
+```text
+Authorization: Bearer <access_token>
+```
+
+### Manual walkthrough with Postman
+
+1. Start Nest from `api/` with `npm run start:dev`.
+2. In Postman, import `api/docs/postman_collection.json`.
+3. Set the collection's `baseUrl` to `http://localhost:3000`, and set `librarianEmail` and `librarianPassword` to the same values used in `.env`.
+4. Send `GET /genres` and `GET /books` first. These should work without a token.
+5. Send **Login librarian**. It saves the returned token in the collection's `token` variable.
+6. Use the saved token for the book/genre write requests and `GET /users/profile`. Set `genreId` and `bookId` to IDs returned by your API.
+7. Try an invalid book body (for example, `totalCopies: 0`) and confirm it receives HTTP 400. Try a write request without a token (401), then log in as a registered patron and try a write request (403). A librarian token should allow the write.
+
+The collection includes a request for each endpoint. Some requests change or delete data; for a delete walkthrough, use a disposable seeded/test record.
+
+### Save and upload your Week 2 work
+
+From the repository root, check changes before committing. Confirm `api/.env` is not listed:
+
+```sh
+git status --short
+git add .
+git status --short
+git commit -m "Add catalog API and JWT authorization"
+git push
+```
+
+If Git says there is no upstream branch, run `git push -u origin main` once.

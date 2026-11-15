@@ -32,6 +32,13 @@
     "rxjs": "^7.8.1",
     "@prisma/client": "^7.0.0",
     "@prisma/adapter-pg": "^7.0.0",
+    "@nestjs/passport": "^12.0.1",
+    "@nestjs/jwt": "^12.0.0",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1",
+    "bcrypt": "^6.0.0",
+    "class-validator": "^0.14.2",
+    "class-transformer": "^0.5.1",
     "pg": "^8.16.0",
     "dotenv": "^17.2.0"
   },
@@ -41,6 +48,9 @@
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.0.1",
     "@types/express": "^5.0.0",
+    "@types/passport": "^1.0.17",
+    "@types/passport-jwt": "^4.0.1",
+    "@types/bcrypt": "^5.0.2",
     "@types/node": "^24.0.0",
     "@types/supertest": "^7.0.0",
     "@vitest/coverage-v8": "^4.1.2",
@@ -54,5 +64,11 @@
     "vitest": "^4.1.2",
     "prisma": "^7.0.0",
     "tsx": "^4.20.0"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "bcrypt@6.0.0": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true
   }
 }

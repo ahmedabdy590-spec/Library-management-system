@@ -1,10 +1,27 @@
 import 'dotenv/config';
+import bcrypt from 'bcrypt';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
   throw new Error('DATABASE_URL is missing. Copy .env.example to .env and add your database URL.');
+}
+
+const librarianEmail = process.env.LIBRARIAN_EMAIL?.trim().toLowerCase();
+const librarianPassword = process.env.LIBRARIAN_PASSWORD;
+const librarianName = process.env.LIBRARIAN_NAME?.trim();
+
+if (!librarianEmail || !librarianPassword || !librarianName) {
+  throw new Error('Set LIBRARIAN_EMAIL, LIBRARIAN_NAME, and LIBRARIAN_PASSWORD in api/.env.');
+}
+
+const safeLibrarianEmail = librarianEmail;
+const safeLibrarianPassword = librarianPassword;
+const safeLibrarianName = librarianName;
+
+if (safeLibrarianPassword.length < 12 || Buffer.byteLength(safeLibrarianPassword, 'utf8') > 72) {
+  throw new Error('LIBRARIAN_PASSWORD must be at least 12 characters and no more than 72 UTF-8 bytes.');
 }
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
@@ -63,7 +80,19 @@ async function main() {
     });
   }
 
-  console.log(`Seeded ${genres.length} genres and ${books.length} books.`);
+  const passwordHash = await bcrypt.hash(safeLibrarianPassword, 12);
+  await prisma.user.upsert({
+    where: { email: safeLibrarianEmail },
+    update: { name: safeLibrarianName, role: 'LIBRARIAN' },
+    create: {
+      email: safeLibrarianEmail,
+      name: safeLibrarianName,
+      passwordHash,
+      role: 'LIBRARIAN',
+    },
+  });
+
+  console.log(`Seeded ${genres.length} genres, ${books.length} books, and one librarian account.`);
 }
 
 main()
