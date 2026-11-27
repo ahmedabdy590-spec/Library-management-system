@@ -162,3 +162,31 @@ git push
 ```
 
 If Git says there is no upstream branch, run `git push -u origin main` once.
+
+## Week 3: React Library Catalog
+
+The Vite React app lives in `client/`. It uses React Router for `/` and `/books/:id`, Axios for API calls, and responsive CSS for the catalog layout. `client/.env` sets the public API base URL to `http://localhost:3000`; this value is a URL, not a credential.
+
+### Start the client
+
+Keep the Nest API running in one terminal (`api/` → `npm run start:dev`). Open a **second** terminal at the repository root and run:
+
+```sh
+cd client
+npm install
+npm run dev
+```
+
+Open the Vite address printed in the terminal, usually `http://localhost:5173`. The API and Vite use separate ports; Nest's `app.enableCors()` allows the browser client to call the API.
+
+### How the catalog is composed
+
+- `client/src/main.jsx` wraps `<App />` in `<BrowserRouter>`, providing route context to links and `useParams()`.
+- `client/src/App.jsx` maps `/` to `HomePage` and `/books/:id` to `BookDetail`.
+- `client/src/pages/HomePage.jsx` owns the shared genre, debounced search, and page state. It composes `SearchBar`, `GenreFilter`, and `BookGrid`.
+- `client/src/components/SearchBar.jsx` waits 400 ms after typing; its effect cleanup cancels the earlier timer when a new keypress arrives.
+- `client/src/components/BookGrid.jsx` requests `/books` with `genreId`, `search`, `page`, and `limit`. The Nest API returns `{ data, pagination }`, so the component renders `response.data.data` and uses the pagination values for Previous/Next.
+- `client/src/components/BookCard.jsx` renders each book and links to its detail route. The map uses the stable database ID as `key`.
+- `client/src/pages/BookDetail.jsx` reads the dynamic `id` with `useParams()` and requests `/books/:id`.
+
+Loading skeletons, retryable API errors, and no-results states are included. To point the client at a deployed backend later, change `VITE_API_URL` in `client/.env` and restart Vite.
