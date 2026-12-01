@@ -57,6 +57,12 @@ const books = [
   ['The Nightingale', 'Kristin Hannah', '9781250080400', 'historical-fiction'],
 ] as const;
 
+const spaces = [
+  { name: 'Quiet Study Room', capacity: 1, description: 'A quiet room for individual study.' },
+  { name: 'Window Desk', capacity: 1, description: 'A single desk with natural light.' },
+  { name: 'Group Study Table', capacity: 4, description: 'A shared table for small study groups.' },
+] as const;
+
 async function main() {
   const genreIds = new Map<string, number>();
 
@@ -92,7 +98,15 @@ async function main() {
     },
   });
 
-  console.log(`Seeded ${genres.length} genres, ${books.length} books, and one librarian account.`);
+  for (const space of spaces) {
+    await prisma.space.upsert({
+      where: { name: space.name },
+      update: { capacity: space.capacity, description: space.description },
+      create: space,
+    });
+  }
+
+  console.log(`Seeded ${genres.length} genres, ${books.length} books, one librarian account, and ${spaces.length} study spaces.`);
 }
 
 main()
