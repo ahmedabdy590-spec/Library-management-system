@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api, getApiErrorMessage } from '../api.js';
 import BookGrid from '../components/BookGrid.jsx';
 import GenreFilter from '../components/GenreFilter.jsx';
+import Navbar from '../components/Navbar.jsx';
 import SearchBar from '../components/SearchBar.jsx';
 
 export default function HomePage() {
@@ -45,14 +46,7 @@ export default function HomePage() {
 
   return (
     <div className="site-shell">
-      <header className="site-header" id="top">
-        <Link className="brand" to="/" aria-label="OpenShelf home">
-          <span className="brand-mark" aria-hidden="true">O</span>
-          <span>open<span className="brand-light">shelf</span></span>
-        </Link>
-        <div className="header-note"><span className="status-dot" /> Your neighborhood library, online</div>
-        <a className="header-link" href="#catalog">Explore books <span aria-hidden="true">↓</span></a>
-      </header>
+      <Navbar id="top" />
 
       <main>
         <section className="hero-section">

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, getApiErrorMessage } from '../api.js';
+import Navbar from '../components/Navbar.jsx';
+import { useReadingList } from '../context/ReadingListContext.jsx';
 
 const coverColors = ['#284f47', '#a74f38', '#374a72', '#796136', '#6a435d'];
 
 export default function BookDetail() {
   const { id } = useParams();
+  const { addBook, removeBook, isInReadingList } = useReadingList();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -61,6 +64,8 @@ export default function BookDetail() {
 
   if (!book) return null;
 
+  const isSaved = isInReadingList(book.id);
+
   const addedDate = new Date(book.createdAt).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'long',
@@ -69,13 +74,7 @@ export default function BookDetail() {
 
   return (
     <div className="site-shell detail-shell">
-      <header className="site-header">
-        <Link className="brand" to="/" aria-label="OpenShelf home">
-          <span className="brand-mark" aria-hidden="true">O</span>
-          <span>open<span className="brand-light">shelf</span></span>
-        </Link>
-        <Link className="header-link" to="/">Back to catalog <span aria-hidden="true">↗</span></Link>
-      </header>
+      <Navbar />
 
       <main className="detail-main">
         <Link className="back-link" to="/">← Back to the shelves</Link>
@@ -114,7 +113,15 @@ export default function BookDetail() {
               <div><dt>Added to catalog</dt><dd>{addedDate}</dd></div>
             </dl>
 
-            <Link className="button button-dark detail-cta" to="/">Keep browsing <span aria-hidden="true">→</span></Link>
+            <div className="detail-actions">
+              <button
+                className="button button-dark"
+                onClick={() => isSaved ? removeBook(book.id) : addBook(book)}
+              >
+                {isSaved ? 'Remove from reading list' : 'Add to reading list'}
+              </button>
+              <Link className="button button-outline detail-cta" to="/">Keep browsing <span aria-hidden="true">→</span></Link>
+            </div>
           </article>
         </div>
       </main>

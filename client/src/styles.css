@@ -329,3 +329,59 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .book-cover { min-height: 195px; padding-left: 13px; padding-right: 13px; }
   .cover-title { font-size: 18px; }
 }
+
+/* Week 4: reading list, account forms, and space requests */
+.header-nav { display: flex; align-items: center; gap: 16px; }
+.header-nav a, .nav-action { border: 0; background: none; color: var(--ink); font-size: 11px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.header-nav a:hover, .nav-action:hover { color: var(--rust); }
+.nav-count { display: inline-grid; min-width: 18px; height: 18px; place-items: center; margin-left: 3px; padding: 0 4px; border-radius: 10px; background: #e7ebe2; color: var(--green); font-size: 9px; }
+.header-nav .nav-register { padding: 9px 12px; border-radius: 3px; background: var(--green); color: #fffdf5; }
+.header-nav .nav-register:hover { background: #1d3d34; color: #fffdf5; }
+.book-card-actions { display: flex; min-height: 39px; align-items: center; padding: 0 15px 12px; }
+.book-card-actions .text-button { font-size: 10px; cursor: pointer; }
+.detail-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.reading-list-main { flex: 1; padding: 64px 20px 80px; }
+.page-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 27px; }
+.page-title, .form-card h1 { margin: 0; color: var(--ink); font-family: var(--serif); font-size: clamp(36px, 5vw, 52px); font-weight: 500; letter-spacing: -1.5px; }
+.page-heading-row .form-intro { margin: 9px 0 0; }
+.auth-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.auth-main { flex: 1; display: grid; place-items: center; padding: 45px 18px 65px; }
+.form-card { width: min(100%, 470px); padding: clamp(25px, 5vw, 42px); border: 1px solid #e5e3d9; border-radius: 6px; background: #fffefa; box-shadow: 0 15px 40px rgba(41, 52, 44, .045); }
+.form-card .eyebrow { margin-bottom: 13px; }
+.form-card h1 { font-size: clamp(34px, 5vw, 43px); line-height: 1.12; }
+.form-intro { margin: 12px 0 25px; color: #7a8077; font-size: 12px; line-height: 1.7; }
+.form-card form { display: flex; flex-direction: column; gap: 9px; }
+.form-card label { margin-top: 7px; color: #48584f; font-size: 11px; font-weight: 700; }
+.form-card input, .form-card select { width: 100%; min-height: 43px; padding: 0 12px; border: 1px solid #deded4; border-radius: 4px; background: #fff; color: var(--ink); font-size: 12px; }
+.form-card input:focus, .form-card select:focus { border-color: #789b74; outline: 2px solid rgba(120, 155, 116, .15); }
+.form-submit { width: 100%; margin-top: 12px; }
+.form-switch { margin: 21px 0 0; color: #7a8077; font-size: 11px; text-align: center; }
+.form-switch a { color: var(--green); font-weight: 700; }
+.form-error { margin: 7px 0 0; color: #9c4537; font-size: 11px; line-height: 1.5; }
+.form-success { margin: 7px 0 0; padding: 11px 12px; border: 1px solid #d7e4d2; border-radius: 4px; background: #f1f7ed; color: #365d3d; font-size: 11px; line-height: 1.6; }
+.field-hint { margin-top: -4px; color: #85877d; font-size: 10px; }
+.booking-main { align-items: start; }
+.booking-card { width: min(100%, 620px); }
+.time-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
+.time-fields > div { display: flex; flex-direction: column; gap: 9px; }
+.booking-back { margin: 22px 0 0; }
+
+@media (max-width: 800px) {
+  .site-header { gap: 10px; }
+  .header-nav { gap: 9px; }
+  .header-nav a, .nav-action { font-size: 10px; }
+  .header-note { display: none; }
+}
+
+@media (max-width: 520px) {
+  .site-header { height: auto; min-height: 72px; flex-wrap: wrap; padding: 12px 0; }
+  .header-nav { width: 100%; justify-content: space-between; gap: 6px; }
+  .header-nav a, .nav-action { font-size: 9px; }
+  .header-nav .nav-register { padding: 7px 9px; }
+  .reading-list-main { padding: 48px 0 60px; }
+  .page-heading-row { align-items: start; }
+  .page-heading-row > .button { min-height: 36px; padding: 0 10px; font-size: 9px; }
+  .time-fields { grid-template-columns: 1fr; gap: 5px; }
+  .detail-actions { flex-direction: column; align-items: stretch; }
+  .detail-actions .button { width: 100%; }
+}
