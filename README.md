@@ -73,6 +73,8 @@ npm run test:e2e
 npm run build
 ```
 
+Latest local verification: `npm test` passed 9 unit tests, `npm run test:e2e` passed 2 end-to-end tests, and both the API and client production builds completed successfully.
+
 ## Learn the data flow
 
 1. `api/prisma/schema.prisma` is the blueprint: models become database tables, fields become columns, and relation declarations become foreign keys.

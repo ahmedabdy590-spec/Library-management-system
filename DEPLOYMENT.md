@@ -10,7 +10,7 @@ The providers have not been connected to this project yet. Their current docs su
 
 ## Current status
 
-As of 2026-12-02, the Neon database has been created, migrated, and seeded. The NestJS API is live on Render, and the React client is live on Vercel. The live catalog displayed book cards, a book detail route opened with the expected information, login succeeded, a borrow request was submitted, a study-space booking was confirmed, and a duplicate booking was rejected.
+As of 2026-12-02, the Neon database has been created, migrated, and seeded. The NestJS API is live on Render, and the React client is live on Vercel. The live catalog displayed book cards, a book detail route opened with the expected information, login succeeded, a borrow request was submitted, a study-space booking was confirmed, and a duplicate booking was rejected. The local API unit suite passed 9 tests, the e2e suite passed 2 tests, and both production builds passed.
 
 | Component | Provider | Public URL | Status | Deployment date |
 | --- | --- | --- | --- | --- |
@@ -56,6 +56,7 @@ Observed setup issues and resolutions are recorded below. Add any further produc
 - [x] A duplicate overlapping booking is rejected by the live API with an already-booked message.
 - [x] A patron borrow request displays its confirmation in the live client.
 - [x] Add a screenshot of the deployed catalog to the README.
+- [x] API unit and e2e suites pass locally; API and client production builds pass.
 - [ ] CORS allows the deployed client origin.
 - [ ] Auth, catalog, borrow-request, and booking flows work on the deployed site.
 - [ ] Screenshots show the deployed application.
