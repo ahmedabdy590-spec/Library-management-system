@@ -1,6 +1,72 @@
 # Library Management System
 
-A small NestJS API backed by PostgreSQL and Prisma. The database schema models library users, genres, books, and optional reviews.
+A patron-facing library app for discovering books, saving a reading list, registering and signing in, requesting books, and booking study spaces. Librarians can manage the catalog and process borrow requests. The project supports **UN Sustainable Development Goal 4: Quality Education** by making reading resources and study spaces easier to find.
+
+## Capstone submission
+
+### Features
+
+- Search and filter a paginated book catalog, then open a book's detail page.
+- Register and log in as a patron; librarian-only catalog and request actions use JWT role guards.
+- Save a reading list in the browser and submit borrow requests.
+- Book study spaces with server-side checks that prevent overlapping reservations.
+- Track borrow-request statuses and calculate late-return fines on the server.
+
+### Tech stack
+
+- **Client:** React, Vite, React Router, Axios, CSS
+- **API:** NestJS, TypeScript, Passport JWT, class-validator
+- **Data:** PostgreSQL, Prisma ORM
+- **Tests:** Vitest, Nest testing utilities, Supertest
+
+### Live application
+
+- Frontend: **Not deployed yet**
+- API: **Not deployed yet**
+
+Replace these status lines with the public deployment URLs after both deployments are live. The local development URLs are not production URLs.
+
+### Screenshots
+
+Add current screenshots to `docs/screenshots/` before submission. Suggested captures: catalog with search/filter, book detail, and a signed-in reading-list or booking page. Do not use mockups in place of screenshots of the running application.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the deployment log and [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for individual contribution entries.
+
+## Quick start
+
+Requirements: Node.js compatible with the locked package versions, npm, and a reachable PostgreSQL database.
+
+1. In `api/`, copy `.env.example` to `.env` and set `DATABASE_URL`, a private `JWT_SECRET` (at least 32 characters), and the librarian seed variables. Never commit `.env`.
+2. Install, migrate, seed, and start the API:
+
+   ```sh
+   cd api
+   npm install
+   npx prisma generate
+   npx prisma migrate deploy
+   npx prisma db seed
+   npm run start:dev
+   ```
+
+3. In a second terminal, set `client/.env` to `VITE_API_URL=http://localhost:3000`, then start the client:
+
+   ```sh
+   cd client
+   npm install
+   npm run dev
+   ```
+
+4. Open the Vite URL printed in the terminal, usually `http://localhost:5173`.
+
+For a new local development database, use `npx prisma migrate dev` instead of `migrate deploy`. The `migrate dev` command creates migrations; `migrate deploy` applies the checked-in migrations in production.
+
+Run the API checks from `api/`:
+
+```sh
+npm test
+npm run test:e2e
+npm run build
+```
 
 ## Learn the data flow
 
