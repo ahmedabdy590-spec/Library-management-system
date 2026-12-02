@@ -21,10 +21,11 @@ A patron-facing library app for discovering books, saving a reading list, regist
 
 ### Live application
 
-- Frontend: **Not deployed yet**
-- API: **Not deployed yet**
+- Frontend: [Library Management System](https://library-management-system-inky-six.vercel.app/)
+- API: [Library API](https://library-management-system-5a4q.onrender.com/)
+- Books endpoint: [GET /books](https://library-management-system-5a4q.onrender.com/books)
 
-Replace these status lines with the public deployment URLs after both deployments are live. The local development URLs are not production URLs.
+The app was deployed on 2026-12-02. These are the public production URLs; local development still uses `http://localhost:5173` and `http://localhost:3000`.
 
 ### Screenshots
 

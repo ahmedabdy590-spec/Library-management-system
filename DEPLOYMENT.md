@@ -10,12 +10,12 @@ The providers have not been connected to this project yet. Their current docs su
 
 ## Current status
 
-As of 2026-12-02, the Neon database has been created, migrated, and seeded. The API and client do not yet have confirmed public deployment URLs. The Render and Vercel steps below are still pending; fill in the public URLs and deployment dates after they succeed.
+As of 2026-12-02, the Neon database has been created, migrated, and seeded. The NestJS API is live on Render, and the React client is live on Vercel. The live catalog displayed book cards, and a book detail route opened with the expected book information.
 
 | Component | Provider | Public URL | Status | Deployment date |
 | --- | --- | --- | --- | --- |
-| API | Render | TBD | Pending | TBD |
-| Client | Vercel | TBD | Pending | TBD |
+| API | Render | [https://library-management-system-5a4q.onrender.com](https://library-management-system-5a4q.onrender.com) | Live | 2026-12-02 |
+| Client | Vercel | [https://library-management-system-inky-six.vercel.app](https://library-management-system-inky-six.vercel.app) | Live; opened successfully | 2026-12-02 |
 | PostgreSQL | Neon | Do not publish credentials | Created, migrated, and seeded | 2026-12-02 |
 
 ## API deployment steps
@@ -38,17 +38,19 @@ As of 2026-12-02, the Neon database has been created, migrated, and seeded. The 
 
 ## Issues encountered and resolved
 
-No production deployment issues have been confirmed or resolved yet. Add only issues actually observed during deployment, with the cause and fix. Local development issue already resolved: the API could not bind to port 3000 because another Node process was listening; stopping the old process freed the port.
+Observed setup issues and resolutions are recorded below. Add any further production issues only if they actually occur.
 
 | Date | Component | Observed issue | Resolution | Verified by |
 | --- | --- | --- | --- | --- |
-| TBD | API/client | Add the actual production issue, if any | Add the actual fix | Add the check performed |
+| 2026-12-02 | Neon database seed | Seed rejected `LIBRARIAN_PASSWORD` because it did not meet the 12–72 UTF-8 byte requirement | Set a valid private password and reran `npx prisma db seed` | Seed reported 4 genres, 20 books, one librarian, and 3 study spaces |
+| 2026-12-02 | Local API development | Another Node process occupied port 3000 (`EADDRINUSE`) | Stopped the old Node process and restarted the Nest API | Nest reported successful startup |
 
 ## Final production verification
 
-- [ ] API URL and client URL are public and entered in `README.md`.
-- [ ] Production database migrations are applied.
-- [ ] Client calls the deployed API, not localhost.
+- [x] API URL and client URL are public and entered in `README.md`.
+- [x] Production database migrations are applied and the seed completed.
+- [x] Client calls the deployed API, not localhost; the live catalog displays book cards.
+- [x] A direct book detail route loads its book information.
 - [ ] CORS allows the deployed client origin.
 - [ ] Auth, catalog, borrow-request, and booking flows work on the deployed site.
 - [ ] Screenshots show the deployed application.
