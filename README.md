@@ -29,9 +29,13 @@ The app was deployed on 2026-12-02. These are the public production URLs; local 
 
 ### Screenshots
 
-Add current screenshots to `docs/screenshots/` before submission. Suggested captures: catalog with search/filter, book detail, and a signed-in reading-list or booking page. Do not use mockups in place of screenshots of the running application.
+The following screenshot shows the deployed catalog:
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for the deployment log and [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for individual contribution entries.
+![Live library catalog showing search, genre filtering, and book cards](docs/screenshots/catalog.png)
+
+Additional captures of the book detail and booking pages can be added to `docs/screenshots/` for the presentation.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the deployment log, [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for individual contribution entries, and [DEMO_SCRIPT.md](DEMO_SCRIPT.md) for a six-minute walkthrough outline.
 
 ## Quick start
 

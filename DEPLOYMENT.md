@@ -10,12 +10,12 @@ The providers have not been connected to this project yet. Their current docs su
 
 ## Current status
 
-As of 2026-12-02, the Neon database has been created, migrated, and seeded. The NestJS API is live on Render, and the React client is live on Vercel. The live catalog displayed book cards, and a book detail route opened with the expected book information.
+As of 2026-12-02, the Neon database has been created, migrated, and seeded. The NestJS API is live on Render, and the React client is live on Vercel. The live catalog displayed book cards, a book detail route opened with the expected information, login succeeded, a borrow request was submitted, a study-space booking was confirmed, and a duplicate booking was rejected.
 
 | Component | Provider | Public URL | Status | Deployment date |
 | --- | --- | --- | --- | --- |
 | API | Render | [https://library-management-system-5a4q.onrender.com](https://library-management-system-5a4q.onrender.com) | Live | 2026-12-02 |
-| Client | Vercel | [https://library-management-system-inky-six.vercel.app](https://library-management-system-inky-six.vercel.app) | Live; opened successfully | 2026-12-02 |
+| Client | Vercel | [https://library-management-system-inky-six.vercel.app](https://library-management-system-inky-six.vercel.app) | Live; catalog, detail, login, and booking verified | 2026-12-02 |
 | PostgreSQL | Neon | Do not publish credentials | Created, migrated, and seeded | 2026-12-02 |
 
 ## API deployment steps
@@ -51,6 +51,11 @@ Observed setup issues and resolutions are recorded below. Add any further produc
 - [x] Production database migrations are applied and the seed completed.
 - [x] Client calls the deployed API, not localhost; the live catalog displays book cards.
 - [x] A direct book detail route loads its book information.
+- [x] Login succeeds with the seeded librarian account.
+- [x] A patron study-space booking is confirmed through the live client.
+- [x] A duplicate overlapping booking is rejected by the live API with an already-booked message.
+- [x] A patron borrow request displays its confirmation in the live client.
+- [x] Add a screenshot of the deployed catalog to the README.
 - [ ] CORS allows the deployed client origin.
 - [ ] Auth, catalog, borrow-request, and booking flows work on the deployed site.
 - [ ] Screenshots show the deployed application.
